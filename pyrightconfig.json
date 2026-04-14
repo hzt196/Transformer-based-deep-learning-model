@@ -1,0 +1,43 @@
+{
+  "include": [
+    "."
+  ],
+  "exclude": [
+    "**/__pycache__",
+    "**/*.pyc",
+    "**/.git",
+    "**/venv",
+    "**/env",
+    "**/.venv"
+  ],
+  "typeCheckingMode": "basic",
+  "pythonVersion": "3.10",
+  "venvPath": ".",
+  "venv": ".venv",
+  "reportAssignmentType": "none",
+  "reportGeneralTypeIssues": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportArgumentType": "none",
+  "reportIndexIssue": "none",
+  "reportMissingImports": "warning",
+  "reportPossiblyUnboundVariable": "none",
+  "reportUnusedImport": "none",
+  "reportUnusedVariable": "none",
+  "reportRedeclaredAccestor": "none",
+  "reportMissingTypeStubs": "none",
+  "useLibraryCodeForTypes": true,
+  "disableTaggedErrors": [
+    "PGH004", 
+    "INP001"   
+  ],
+  "enableTypeCheckingWarnings": true,
+  "pythonAnalysis": {
+    "autoSearchPaths": true,
+    "useLibraryCodeForTypes": true,
+    "diagnosticMode": "openFilesOnly",
+    "typeCheckingMode": "basic"
+  },
+  "concatenateStrings": true,
+  "indexBlasRuntimeLibrary": "openblas",
+  "indexMKLRuntimeLibrary": "mkl"
+}
