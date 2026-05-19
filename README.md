@@ -7,6 +7,7 @@ This repository contains the implementation of a Transformer-based deep learning
 This code is part of an undergraduate project titled **"Multimodal Respiratory Signal Acquisition and Prediction of Key Respiratory Nodes Based on STM32F407"** at Beijing University of Posts and Telecommunications (BUPT) in collaboration with Queen Mary University of London (QMUL).
 
 The system integrates:
+
 - **STM32F407 microcontroller** for synchronized multimodal data acquisition (1 kHz)
 - **Multiple sensor modalities**: airflow meter, IMU (MPU9250), body surface tension bands, and diaphragm EMG (gold standard)
 - **Transformer-based deep learning model** for predicting respiratory node timing with ~400 ms lead time
@@ -24,13 +25,7 @@ model0717/
 ├── test.py                 # Testing and visualization scripts
 ├── requirements.txt        # Python dependencies
 ├── pyrightconfig.json      # Type checking configuration
-├── received_data_2min_2_filter_with_marks_with_timepoints_filtered.csv  # Dataset (placeholder - actual data stored separately)
-├── outputs/               # Generated output directory (created at runtime)
-│   ├── best_model.pth     # Best saved model checkpoint
-│   ├── training_curve.png
-│   ├── prediction_scatter.png
-│   ├── all_features_scatter.png
-│   └── prediction_comparison_*.csv
+├── received_data_2min_2_filter_with_marks_with_timepoints_filtered.csv  
 └── README.md              # This file
 ```
 
@@ -47,6 +42,7 @@ The `FullBodyRespirationTransformer` model consists of:
   - Specialized prediction head for NewFeature (EMG-derived countdown)
 
 **Key Features**:
+
 - Layer normalization and residual connections
 - Dropout regularization (0.1-0.2) to prevent overfitting
 - Adaptive average pooling for sequence aggregation
@@ -66,15 +62,15 @@ The `RespirationDataProcessor` class handles:
 
 ### Feature Descriptions
 
-| Feature | Description | Physiological Source |
-|---------|-------------|---------------------|
-| I0 | Airflow rate (V) | Respiratory flow meter |
-| I1 | Abdominal band voltage (V) | Body Surface Band Sensor |
-| I2 | Chest pressure band voltage (V) | Chest tension sensor |
-| I8 | Abdominal IMU Z-axis acceleration | MPU9250 (abdomen) |
-| I12 | Chest IMU Z-axis acceleration | MPU9250 (chest) |
-| I13 | Chest IMU Y-Position | MPU9250 (chest) |
-| NewFeature | Time-to-next-respiratory-node (ms) | EMG-derived label |
+| Feature    | Description                        | Physiological Source     |
+| ---------- | ---------------------------------- | ------------------------ |
+| I0         | Airflow rate (V)                   | Respiratory flow meter   |
+| I1         | Abdominal band voltage (V)         | Body Surface Band Sensor |
+| I2         | Chest pressure band voltage (V)    | Chest tension sensor     |
+| I8         | Abdominal IMU Z-axis acceleration  | MPU9250 (abdomen)        |
+| I12        | Chest IMU Z-axis acceleration      | MPU9250 (chest)          |
+| I13        | Chest IMU Y-Position               | MPU9250 (chest)          |
+| NewFeature | Time-to-next-respiratory-node (ms) | EMG-derived label        |
 
 ## Installation
 
@@ -108,6 +104,7 @@ python main.py
 ```
 
 **Training Configuration** (modify in `main.py`):
+
 ```python
 config = {
     'data_path': 'received_data_2min_2_filter_with_marks_with_timepoints_filtered.csv',
@@ -122,11 +119,13 @@ config = {
 ```
 
 **Features**: By default uses `['I0', 'I1', 'I2', 'I13', 'NewFeature']`. Modify in `main.py`:
+
 ```python
 features_to_use = ['I0', 'I1', 'I2', 'I13', 'NewFeature']
 ```
 
 **Outputs**: Training artifacts saved to `/home/hzt/model0708/outputs/` (modify `output_dir` in `main.py`):
+
 - `best_model.pth` - Best model checkpoint
 - `training_curve.png` - Loss curves
 - `training_results.pth` - Complete training metrics
@@ -138,6 +137,7 @@ python test.py
 ```
 
 **Evaluation includes**:
+
 - Batch inference on sampled test segment
 - Inverse normalization to original units
 - CSV export: `prediction_comparison_<timestamp>.csv`
@@ -145,6 +145,7 @@ python test.py
 - Scatter plots: `prediction_scatter.png`, `all_features_scatter.png`
 
 **Visualization Configuration** (in `test.py`):
+
 ```python
 config = {
     'sample_ratio': 0.7,      # Proportion of test set to visualize
@@ -190,15 +191,16 @@ patience = 10 epochs  # Stop if no validation improvement
 
 ## Evaluation Metrics
 
-| Metric | Formula | Unit | Description |
-|--------|---------|------|-------------|
-| **MAE** | `mean(|y_pred - y_true|)` | ms | Primary metric (respiratory node timing) |
-| **RMSE** | `sqrt(mean((y_pred - y_true)²))` | ms | Penalizes large errors |
-| **R²** | `1 - SS_res / SS_tot` | - | Variance explained (good if >0.7) |
-| **MAPE** | `mean(|(y_pred - y_true) / y_true|) × 100%` | % | Relative error percentage |
-| **WAPE** | `sum(|y_pred - y_true|) / sum(|y_true|) × 100%` | % | Training convergence monitor |
+| Metric         | Formula                             | Unit                       | Description                       |
+| -------------- | ----------------------------------- | -------------------------- | --------------------------------- |
+| **MAE**  | `mean(                              | y_pred - y_true            | )`                                |
+| **RMSE** | `sqrt(mean((y_pred - y_true)²))` | ms                         | Penalizes large errors            |
+| **R²**  | `1 - SS_res / SS_tot`             | -                          | Variance explained (good if >0.7) |
+| **MAPE** | `mean(                              | (y_pred - y_true) / y_true | ) × 100%`                        |
+| **WAPE** | `sum(                               | y_pred - y_true            | ) / sum(                          |
 
 **Expected Performance** (from paper results):
+
 - Training MAE: ~28.1 ms
 - Test MAE (overall): **29.4 ms**
 - Local MAE (per-window): ~3.33 ms
@@ -214,6 +216,7 @@ The model achieves **~400 ms prediction lead time** ahead of external physiologi
 ### Feature Importance
 
 Based on Pearson correlation analysis (see `figures/feature_influence_correlation.png`):
+
 1. **I0 (Airflow)**: Strongest predictor
 2. **IMU channels (I8, I12)**: High correlation with respiratory motion
 3. **Tension bands (I1)**: Moderate correlation
@@ -223,12 +226,12 @@ The final model uses 4 channels: **I0, I1, I8, I12 + NewFeature** (5 total).
 
 ### Ablation Study Results
 
-| Configuration | Test MAE (ms) | Improvement |
-|---------------|---------------|-------------|
-| Airflow only (I0) | 68.4 | - |
-| Airflow + Tension (I0, I1) | 51.3 | -25.0% |
-| Airflow + Tension + IMU (I0, I1, I2) | 42.1 | -17.9% |
-| **Optimal (I1, I8, I0, I12)** | **29.4** | **-30.2%** |
+| Configuration                        | Test MAE (ms)  | Improvement      |
+| ------------------------------------ | -------------- | ---------------- |
+| Airflow only (I0)                    | 68.4           | -                |
+| Airflow + Tension (I0, I1)           | 51.3           | -25.0%           |
+| Airflow + Tension + IMU (I0, I1, I2) | 42.1           | -17.9%           |
+| **Optimal (I1, I8, I0, I12)**  | **29.4** | **-30.2%** |
 
 Adding I2 or I15 to optimal set increases MAE → these features introduce noise.
 
@@ -237,6 +240,7 @@ Adding I2 or I15 to optimal set increases MAE → these features introduce noise
 ### `pyrightconfig.json`
 
 Type checking configuration for VS Code/Pyright:
+
 - Python version: **3.10**
 - Type checking mode: **basic** (disabled for faster iteration)
 - Excludes: `__pycache__`, `.git`, `venv`, etc.
@@ -245,6 +249,7 @@ Type checking configuration for VS Code/Pyright:
 ### `requirements.txt`
 
 Fixed version dependencies for reproducibility. Install with:
+
 ```bash
 pip install -r requirements.txt
 ```
@@ -262,6 +267,7 @@ Timestamp(ms), I0, I1, I2, ..., I15, NewFeature
 - **NewFeature**: Ground truth countdown (ms) to next respiratory node
 
 The preprocessing pipeline:
+
 1. Loads specific columns (timestamp + 16 features + NewFeature)
 2. Renames to internal feature names
 3. Filters to selected feature subset
@@ -273,28 +279,33 @@ The preprocessing pipeline:
 ### Common Issues
 
 **1. CUDA Out of Memory**
+
 ```python
 # Reduce batch size in config
 config['batch_size'] = 16  # or 8
 ```
 
 **2. FileNotFoundError for CSV**
+
 - Ensure the dataset file is in the correct path
 - Update `data_path` to absolute path if needed
 - File must be named exactly: `received_data_2min_2_filter_with_marks_with_timepoints_filtered.csv`
 
 **3. Shape Mismatch Errors**
+
 - Verify `input_dim` matches length of `features_to_use`
 - Ensure all feature names exist in CSV headers
 - Check that NewFeature is included in dataset
 
 **4. Poor Convergence (MAE > 100 ms)**
+
 - Increase training epochs (default: 300)
 - Adjust learning rate (try `lr=1e-4` or `lr=1e-5`)
 - Check data quality: inspect raw signals for artifacts
 - Verify feature selection: use correlation analysis to choose best channels
 
 **5. Type Errors with pyright**
+
 - Configuration already disables strict type checking
 - If issues persist, edit `pyrightconfig.json`: set `"typeCheckingMode": "off"`
 
@@ -303,19 +314,20 @@ config['batch_size'] = 16  # or 8
 To improve training speed:
 
 1. **GPU Acceleration**: Ensure CUDA-compatible PyTorch is installed
+
    ```bash
    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
    ```
-
 2. **Increase num_workers** (if CPU bottleneck):
+
    ```python
    DataLoader(..., num_workers=8, persistent_workers=True)
    ```
-
 3. **Mixed Precision Training** (FP16):
-   - Add `torch.cuda.amp` autocast in `train.py` `_run_epoch` method
 
+   - Add `torch.cuda.amp` autocast in `train.py` `_run_epoch` method
 4. **Batch Size Tuning**:
+
    - Larger batch → faster but more memory
    - Smaller batch → better generalization but slower
 
@@ -341,6 +353,7 @@ This project is provided for academic/research purposes only. The hardware desig
 ## Contact
 
 For questions about this implementation:
+
 - **Project Repository**: [GitHub URL to be added]
 - **Author**: He Ziteng (BUPT Student No. 2022213196)
 - **Supervision**: [Supervisor information]
